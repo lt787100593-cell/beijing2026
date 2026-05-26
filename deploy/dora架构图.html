@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dora 数据智能体平台架构图</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+            height: 100%;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* 标题样式 */
+        .title {
+            text-align: center;
+            font-size: 24px;
+            font-weight: 700;
+            color: #1e3a8a;
+            letter-spacing: -0.5px;
+        }
+
+        .title-sub {
+            text-align: center;
+            font-size: 13px;
+            color: #64748b;
+            margin-top: 2px;
+        }
+
+        /* 板块通用样式 */
+        .section {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 12px 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            transition: all 250ms ease;
+            position: relative;
+            border: 1px solid #e2e8f0;
+        }
+
+        .section:hover {
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+            border-color: #cbd5e0;
+            transform: translateY(-2px);
+        }
+
+        /* 标签样式（实色背景） */
+        .section-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 600;
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .section-tag svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        /* Agent应用层 */
+        .agent-app .section-tag {
+            background: linear-gradient(135deg, #2563eb, #3b82f6);
+        }
+
+        .agent-grid {
+            display: flex;
+            gap: 12px;
+        }
+
+        .agent-category {
+            flex: 1;
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 10px 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .agent-category-title {
+            font-size: 12px;
+            color: #475569;
+            margin-bottom: 8px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .agent-category-title::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+        }
+
+        .agent-category:first-child .agent-category-title::before {
+            background: #3b82f6;
+        }
+
+        .agent-category:last-child .agent-category-title::before {
+            background: #8b5cf6;
+        }
+
+        .agent-list {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+        }
+
+        /* 高校场景Agent自适应宽度 */
+        .agent-category:last-child .agent-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .agent-category:last-child .agent-item {
+            width: auto;
+            min-width: 100px;
+            flex-shrink: 0;
+        }
+
+        .agent-category:last-child .agent-item-more {
+            min-width: 100px;
+        }
+
+        .agent-item {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            background: white;
+            padding: 7px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            color: #334155;
+            border: 1px solid #d1d5db;
+            transition: all 200ms ease;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .agent-item:hover {
+            background: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .agent-item svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        /* 集成接口层 */
+        .integration-layer .section-tag {
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+        }
+
+        .integration-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .integration-item {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            background: white;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            color: #1e3a8a;
+            border: 1px solid #bfdbfe;
+            transition: all 200ms ease;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .integration-item:hover {
+            background: #2563eb;
+            color: white;
+            border-color: #2563eb;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .integration-item svg {
+            width: 14px;
+            height: 14px;
+            flex-shrink: 0;
+        }
+
+        /* 中间层：核心引擎 + 技能体系 */
+        .middle-layer {
+            display: grid;
+            grid-template-columns: 1fr 1.4fr;
+            gap: 10px;
+            min-height: 280px;
+        }
+
+        /* 核心引擎层 */
+        .core-engine .section-tag {
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+        }
+
+        .core-content {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 10px;
+            height: calc(100% - 40px);
+        }
+
+        .core-left {
+            background: linear-gradient(135deg, #eef2ff, #e0e7ff);
+            border-radius: 10px;
+            padding: 14px;
+            border: 1px solid #c7d2fe;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .core-icon {
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, #4f46e5, #6366f1);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 16px rgba(79, 70, 229, 0.35);
+        }
+
+        .core-icon svg {
+            width: 28px;
+            height: 28px;
+            color: white;
+        }
+
+        .core-left-text {
+            font-size: 14px;
+            font-weight: 700;
+            color: #4338ca;
+            text-align: center;
+        }
+
+        .core-left-desc {
+            font-size: 11px;
+            color: #6366f1;
+            text-align: center;
+        }
+
+        .core-features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            justify-content: center;
+        }
+
+        .core-feature-item {
+            background: white;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            color: #4f46e5;
+            border: 1px solid #c7d2fe;
+            font-weight: 500;
+        }
+
+        .core-right {
+            display: grid;
+            grid-template-rows: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .knowledge-center {
+            background: #eff6ff;
+            border-radius: 10px;
+            padding: 10px 12px;
+            border: 1px solid #bfdbfe;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .knowledge-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #1e40af;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .knowledge-title::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: #3b82f6;
+            border-radius: 2px;
+        }
+
+        .knowledge-items {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+            flex: 1;
+            align-content: center;
+        }
+
+        .knowledge-item {
+            background: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            color: #1e40af;
+            border: 1px solid #bfdbfe;
+            transition: all 200ms ease;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .knowledge-item:hover {
+            background: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .fineai-config {
+            background: linear-gradient(135deg, #eff6ff, #dbeafe);
+            border-radius: 10px;
+            padding: 10px 12px;
+            border: 1px solid #bfdbfe;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .fineai-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .fineai-header::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: #3b82f6;
+            border-radius: 2px;
+        }
+
+        .fineai-text {
+            font-size: 12px;
+            font-weight: 600;
+            color: #1e40af;
+        }
+
+        .fineai-items {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+            flex: 1;
+            align-content: center;
+        }
+
+        .fineai-item {
+            background: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            color: #1e40af;
+            border: 1px solid #bfdbfe;
+            transition: all 200ms ease;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .fineai-item:hover {
+            background: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        /* 技能体系 */
+        .skills-system .section-tag {
+            background: linear-gradient(135deg, #7c3aed, #8b5cf6);
+        }
+
+        .skills-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            height: calc(100% - 40px);
+        }
+
+        .skill-category {
+            background: #faf5ff;
+            border-radius: 10px;
+            padding: 10px 12px;
+            border: 1px solid #e9d5ff;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .skill-category-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #6b21a8;
+            margin-bottom: 8px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #e9d5ff;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .skill-category-title::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+        }
+
+        .skill-category:first-child .skill-category-title::before {
+            background: #f59e0b;
+        }
+
+        .skill-category:nth-child(2) .skill-category-title::before {
+            background: #3b82f6;
+        }
+
+        .skill-category:last-child .skill-category-title::before {
+            background: #8b5cf6;
+        }
+
+        .skill-list {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            flex: 1;
+            align-content: center;
+        }
+
+        .skill-item {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            background: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            color: #6b21a8;
+            border: 1px solid #e9d5ff;
+            transition: all 200ms ease;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .skill-item::before {
+            display: none;
+        }
+
+        .skill-item:hover {
+            background: #8b5cf6;
+            color: white;
+            border-color: #8b5cf6;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+        }
+
+        /* 平台基建 */
+        .platform-infra {
+            flex-shrink: 0;
+        }
+
+        .platform-infra .section-tag {
+            background: linear-gradient(135deg, #0284c7, #0ea5e9);
+        }
+
+        .infra-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .infra-card {
+            background: #f0f9ff;
+            border-radius: 10px;
+            padding: 8px 10px;
+            border: 1px solid #bae6fd;
+            transition: all 200ms ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .infra-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+        }
+
+        .infra-card:hover {
+            background: #e0f2fe;
+            border-color: #0ea5e9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.25);
+        }
+
+        .infra-card-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #0c4a6e;
+            margin-bottom: 6px;
+            margin-top: 2px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .infra-card-title::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: #0ea5e9;
+            border-radius: 2px;
+        }
+
+        .infra-items {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 5px;
+        }
+
+        .infra-item {
+            background: white;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            color: #0c4a6e;
+            border: 1px solid #bae6fd;
+            transition: all 200ms ease;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .infra-item:hover {
+            background: #0ea5e9;
+            color: white;
+            border-color: #0ea5e9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+        }
+
+        /* "更多"标签卡样式 */
+        .agent-item-more {
+            background: #f1f5f9;
+            border-style: dashed;
+            color: #64748b;
+        }
+
+        .agent-item-more:hover {
+            background: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+        }
+
+        .skill-item-more {
+            background: #f5f3ff;
+            border-style: dashed;
+            color: #8b5cf6;
+        }
+
+        .skill-item-more::before {
+            display: none;
+        }
+
+        .skill-item-more:hover {
+            background: #8b5cf6;
+            color: white;
+            border-color: #8b5cf6;
+        }
+
+        .knowledge-item-more {
+            background: #eff6ff;
+            border-style: dashed;
+            color: #60a5fa;
+        }
+
+        .knowledge-item-more:hover {
+            background: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+        }
+
+        .fineai-item-more {
+            background: linear-gradient(135deg, #eff6ff, #dbeafe);
+            border-style: dashed;
+            color: #60a5fa;
+        }
+
+        .fineai-item-more:hover {
+            background: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+        }
+
+        .infra-item-more {
+            background: #f0f9ff;
+            border-style: dashed;
+            color: #0ea5e9;
+        }
+
+        .infra-item-more:hover {
+            background: #0ea5e9;
+            color: white;
+            border-color: #0ea5e9;
+        }
+
+        /* 连接线 */
+        .connection-line {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">Dora 数据智能体平台架构</h1>
+
+        <!-- Agent应用层 -->
+        <div class="section agent-app">
+            <div class="section-tag">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                    <path d="M2 17l10 5 10-5"/>
+                    <path d="M2 12l10 5 10-5"/>
+                </svg>
+                Agent 应用层
+            </div>
+            <div class="agent-grid">
+                <div class="agent-category">
+                    <div class="agent-category-title">通用数据场景 Agent</div>
+                    <div class="agent-list">
+                        <div class="agent-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                            问数 Agent
+                        </div>
+                        <div class="agent-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+                            固定报告 Agent
+                        </div>
+                        <div class="agent-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                            数据解读 Agent
+                        </div>
+                        <div class="agent-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/></svg>
+                            数据审核 Agent
+                        </div>
+                        <div class="agent-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                            数据预警官 Agent
+                        </div>
+                        <div class="agent-item agent-item-more">更多 Agent...</div>
+                    </div>
+                </div>
+                <div class="agent-category">
+                    <div class="agent-category-title">高校场景 Agent</div>
+                    <div class="agent-list">
+                        <div class="agent-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                            招生分析 Agent
+                        </div>
+                        <div class="agent-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                            科研产出分析 Agent
+                        </div>
+                        <div class="agent-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+                            教学质量监控 Agent
+                        </div>
+                        <div class="agent-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            学生成长画像 Agent
+                        </div>
+                        <div class="agent-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                            学科竞争力分析 Agent
+                        </div>
+                        <div class="agent-item agent-item-more">更多 Agent...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 连接线 -->
+        <div class="connection-line"></div>
+
+        <!-- 集成接口层 -->
+        <div class="section integration-layer">
+            <div class="section-tag">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M4 12h16"/>
+                    <path d="M4 6h16"/>
+                    <path d="M4 18h16"/>
+                </svg>
+                集成接口
+            </div>
+            <div class="integration-grid">
+                <div class="integration-item">FR/FBI 入口集成</div>
+                <div class="integration-item">IM 打通（钉/企/飞）</div>
+                <div class="integration-item">平台发布/下架</div>
+                <div class="integration-item">外部集成</div>
+                <div class="integration-item">API 网关</div>
+                <div class="integration-item">数据连接器</div>
+                <div class="integration-item">Webhook 事件驱动</div>
+                <div class="integration-item">OAuth 2.0 认证</div>
+            </div>
+        </div>
+
+        <!-- 连接线 -->
+        <div class="connection-line"></div>
+
+        <!-- 核心引擎 + 技能体系 -->
+        <div class="middle-layer">
+            <!-- 核心引擎 -->
+            <div class="section core-engine">
+                <div class="section-tag">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"/>
+                        <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                    </svg>
+                    Agent 核心
+                </div>
+                <div class="core-content">
+                    <div class="core-left">
+                        <div class="core-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="3"/>
+                                <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                            </svg>
+                        </div>
+                        <div class="core-left-text">Agentic Workflow</div>
+                        <div class="core-left-desc">智能体工作流引擎</div>
+                        <div class="core-features">
+                            <div class="core-feature-item">任务调度</div>
+                            <div class="core-feature-item">异常处理</div>
+                            <div class="core-feature-item">日志追踪</div>
+                        </div>
+                    </div>
+                    <div class="core-right">
+                        <div class="knowledge-center">
+                            <div class="knowledge-title">知识中心（KH）</div>
+                            <div class="knowledge-items">
+                                <div class="knowledge-item">业务规则</div>
+                                <div class="knowledge-item">高校数据模型</div>
+                                <div class="knowledge-item">外部知识库对接</div>
+                                <div class="knowledge-item">指标体系管理</div>
+                            </div>
+                        </div>
+                        <div class="fineai-config">
+                            <div class="fineai-header">
+                                <div class="fineai-text">FineAI 配置中心</div>
+                            </div>
+                            <div class="fineai-items">
+                                <div class="fineai-item">模型接入管理</div>
+                                <div class="fineai-item">模型性能监控</div>
+                                <div class="fineai-item">Prompt模板管理</div>
+                                <div class="fineai-item">对话日志分析</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 技能体系 -->
+            <div class="section skills-system">
+                <div class="section-tag">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                    </svg>
+                    技能体系（Skills System）
+                </div>
+                <div class="skills-grid">
+                    <div class="skill-category">
+                        <div class="skill-category-title">Specific Skills · 高校场景工具</div>
+                        <div class="skill-list">
+                            <div class="skill-item">招生数据预测</div>
+                            <div class="skill-item">科研经费预警</div>
+                            <div class="skill-item">教学质量诊断</div>
+                            <div class="skill-item">学科竞争力分析</div>
+                            <div class="skill-item">人才引进分析</div>
+                            <div class="skill-item">就业质量分析</div>
+                            <div class="skill-item">课程评价分析</div>
+                            <div class="skill-item skill-item-more">更多技能...</div>
+                        </div>
+                    </div>
+                    <div class="skill-category">
+                        <div class="skill-category-title">Fine Skills · 帆软内置工具</div>
+                        <div class="skill-list">
+                            <div class="skill-item">仪表板检索</div>
+                            <div class="skill-item">数据问答（NL2DSL）</div>
+                            <div class="skill-item">分析（归因/异常）</div>
+                            <div class="skill-item">预警/定时调度</div>
+                            <div class="skill-item">智能报告</div>
+                            <div class="skill-item">代码生成</div>
+                            <div class="skill-item">数据预测</div>
+                            <div class="skill-item">图表引擎</div>
+                        </div>
+                    </div>
+                    <div class="skill-category">
+                        <div class="skill-category-title">Personal Skills · 自定义工具</div>
+                        <div class="skill-list">
+                            <div class="skill-item">自定义 Skills</div>
+                            <div class="skill-item">自定义 Tools</div>
+                            <div class="skill-item skill-item-more">更多自定义组件...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 连接线 -->
+        <div class="connection-line"></div>
+
+        <!-- 平台基建 -->
+        <div class="section platform-infra">
+            <div class="section-tag">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="2" width="20" height="8" rx="2" ry="2"/>
+                    <rect x="2" y="14" width="20" height="8" rx="2" ry="2"/>
+                    <line x1="6" y1="6" x2="6.01" y2="6"/>
+                    <line x1="6" y1="18" x2="6.01" y2="18"/>
+                </svg>
+                平台基建
+            </div>
+            <div class="infra-grid">
+                <div class="infra-card">
+                    <div class="infra-card-title">权限基座</div>
+                    <div class="infra-items">
+                        <div class="infra-item">用户权限管理</div>
+                        <div class="infra-item">操作审计日志</div>
+                        <div class="infra-item">访问控制策略</div>
+                        <div class="infra-item infra-item-more">更多配置...</div>
+                    </div>
+                </div>
+                <div class="infra-card">
+                    <div class="infra-card-title">数据源</div>
+                    <div class="infra-items">
+                        <div class="infra-item">FRBI 资产</div>
+                        <div class="infra-item">本地 Excel/CSV</div>
+                        <div class="infra-item">认证外部数据源</div>
+                        <div class="infra-item infra-item-more">更多数据源...</div>
+                    </div>
+                </div>
+                <div class="infra-card">
+                    <div class="infra-card-title">元数据中心</div>
+                    <div class="infra-items">
+                        <div class="infra-item">数据语义</div>
+                        <div class="infra-item">业务术语</div>
+                        <div class="infra-item">数据字典管理</div>
+                        <div class="infra-item">数据质量监控</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
